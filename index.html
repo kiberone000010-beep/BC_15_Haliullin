@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>С 8 марта! Генератор поздравлений</title>
+    <!-- Подключаем библиотеку для конфетти -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(145deg, #fbe9f0 0%, #f8dbe7 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Декоративные цветы (просто фон) */
+        body::before {
+            content: "🌸🌷🌺🌼";
+            position: absolute;
+            top: 10px;
+            left: 20px;
+            font-size: 40px;
+            opacity: 0.2;
+            transform: rotate(-5deg);
+            white-space: nowrap;
+        }
+
+        body::after {
+            content: "🌹🌻🌷🌸";
+            position: absolute;
+            bottom: 10px;
+            right: 20px;
+            font-size: 48px;
+            opacity: 0.2;
+            transform: rotate(5deg);
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(5px);
+            border-radius: 40px 20px 40px 20px;
+            box-shadow: 0 25px 40px rgba(0, 0, 0, 0.15), 0 0 0 2px #fff8 inset;
+            max-width: 600px;
+            width: 100%;
+            padding: 40px 30px;
+            text-align: center;
+            border: 2px solid #ffb6c1;
+            transition: all 0.3s;
+            position: relative;
+            z-index: 10;
+        }
+
+        h1 {
+            font-size: 2.8rem;
+            color: #c2185b;
+            text-shadow: 2px 2px 0 #ffe4ec;
+            margin-bottom: 10px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .subtitle {
+            font-size: 1.3rem;
+            color: #7b4b5a;
+            margin-bottom: 30px;
+            font-style: italic;
+            border-bottom: 2px dashed #ff99aa;
+            padding-bottom: 15px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+            text-align: left;
+        }
+
+        label {
+            display: block;
+            font-size: 1.2rem;
+            color: #a63b5b;
+            margin-bottom: 8px;
+            font-weight: 500;
+            padding-left: 10px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 15px 20px;
+            font-size: 1.1rem;
+            border: 2px solid #ffb3c6;
+            border-radius: 50px;
+            background: #fff9fb;
+            outline: none;
+            transition: 0.25s;
+            color: #3f2d36;
+            font-family: inherit;
+            appearance: none;
+        }
+
+        select {
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="%23c2185b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>');
+            background-repeat: no-repeat;
+            background-position: right 20px center;
+            background-size: 20px;
+        }
+
+        input:focus, select:focus {
+            border-color: #e6547a;
+            box-shadow: 0 0 0 4px #fbc1d0;
+            background-color: #fff;
+        }
+
+        .btn {
+            background: #e83c6c;
+            color: white;
+            border: none;
+            padding: 16px 40px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            border-radius: 60px;
+            cursor: pointer;
+            box-shadow: 0 10px 0 #961b42, 0 5px 20px rgba(232, 60, 108, 0.5);
+            transition: 0.1s ease;
+            margin: 30px 0 20px;
+            width: 100%;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .btn:active {
+            transform: translateY(8px);
+            box-shadow: 0 2px 0 #961b42, 0 5px 15px rgba(232, 60, 108, 0.5);
+        }
+
+        .greeting-output {
+            background: #fff0f5;
+            border-radius: 30px 30px 30px 10px;
+            padding: 25px 20px;
+            margin-top: 20px;
+            font-size: 1.4rem;
+            line-height: 1.5;
+            color: #2e1b24;
+            border: 3px solid #ffa5b9;
+            box-shadow: inset 0 2px 8px #ffe2eb, 0 8px 0 #b34e6b;
+            min-height: 150px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            word-break: break-word;
+            transition: 0.2s;
+            font-style: italic;
+            font-weight: 500;
+        }
+
+        .greeting-output:empty::before {
+            content: "✨ здесь появится поздравление ✨";
+            color: #b88396;
+            font-style: italic;
+            font-size: 1.2rem;
+            opacity: 0.7;
+        }
+
+        footer {
+            margin-top: 25px;
+            color: #a15c73;
+            font-size: 0.9rem;
+        }
+
+        /* Адаптация */
+        @media (max-width: 480px) {
+            h1 { font-size: 2rem; }
+            .card { padding: 30px 20px; }
+            .btn { font-size: 1.2rem; padding: 14px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>🌸 8 Марта 🌸</h1>
+        <div class="subtitle">генератор тёплых пожеланий</div>
+
+        <div class="form-group">
+            <label>✨ Ваше имя (или того, от кого поздравление)</label>
+            <input type="text" id="nameInput" placeholder="Например, Александр" value="Александр">
+        </div>
+
+        <div class="form-group">
+            <label>🌷 Кого поздравляем?</label>
+            <select id="recipientSelect">
+                <option value="мама">Мама</option>
+                <option value="бабушка" selected>Бабушка</option>
+            </select>
+        </div>
+
+        <button class="btn" id="generateBtn">🎉 Сгенерировать 🎉</button>
+
+        <div class="greeting-output" id="greetingMessage"></div>
+        <footer>— скажи спасибо за праздник —</footer>
+    </div>
+
+    <script>
+        (function() {
+            const nameInput = document.getElementById('nameInput');
+            const recipientSelect = document.getElementById('recipientSelect');
+            const generateBtn = document.getElementById('generateBtn');
+            const greetingOutput = document.getElementById('greetingMessage');
+
+            // Массив заготовок для разнообразия (можно расширить)
+            const greetingsTemplates = [
+                (recipient, name) => `🌸 Дорогая ${recipient} ${name}! Пусть весна подарит тебе море цветов, солнечного света и радости. С 8 марта! 🌷`,
+                (recipient, name) => `💐 С 8 Марта, ${recipient} ${name}! Желаю тебе оставаться такой же прекрасной, как первые весенние цветы. Любви, счастья и улыбок! 🌞`,
+                (recipient, name) => `🌺 ${recipient.charAt(0).toUpperCase() + recipient.slice(1)} ${name}, поздравляю с Международным женским днём! Пусть каждый день дарит приятные сюрпризы и поводы для радости. 🎁`,
+                (recipient, name) => `🌼 Милая ${recipient} ${name}! В этот чудесный день желаю тебе нежности, тепла и исполнения самых заветных желаний. Оставайся всегда такой же удивительной! 🌷`,
+                (recipient, name) => `💖 ${recipient.charAt(0).toUpperCase() + recipient.slice(1)} ${name}, с праздником весны! Пусть в душе всегда цветёт весна, а сердце согревает любовь близких. С 8 марта! ✨`
+            ];
+
+            // Функция генерации случайного поздравления
+            function generateGreeting(recipient, name) {
+                if (!name.trim()) {
+                    name = "милая женщина"; // подстраховка, если поле пустое
+                }
+                // Убираем лишние пробелы, делаем имя и recipient красивыми
+                const cleanRecipient = recipient.toLowerCase();
+                const cleanName = name.trim();
+
+                // Выбираем случайный шаблон
+                const randomIndex = Math.floor(Math.random() * greetingsTemplates.length);
+                return greetingsTemplates[randomIndex](cleanRecipient, cleanName);
+            }
+
+            // Функция запуска конфетти
+            function launchConfetti() {
+                // Основной залп
+                confetti({
+                    particleCount: 150,
+                    spread: 80,
+                    origin: { y: 0.6 },
+                    startVelocity: 25,
+                    colors: ['#ff8c9f', '#ffb3c6', '#ffd9e2', '#f7cac9', '#f4a3b8']
+                });
+                // Дополнительный через 0.2 сек для эффекта
+                setTimeout(() => {
+                    confetti({
+                        particleCount: 100,
+                        angle: 60,
+                        spread: 55,
+                        origin: { x: 0, y: 0.8 },
+                        colors: ['#f7cac9', '#f4a3b8', '#ffb3c6']
+                    });
+                    confetti({
+                        particleCount: 100,
+                        angle: 120,
+                        spread: 55,
+                        origin: { x: 1, y: 0.8 },
+                        colors: ['#ffb3c6', '#ff8c9f', '#f7cac9']
+                    });
+                }, 150);
+            }
+
+            // Обработчик клика
+            generateBtn.addEventListener('click', () => {
+                const recipient = recipientSelect.value;
+                const name = nameInput.value.trim() || "Дорогая"; // если пусто — используем "Дорогая"
+
+                const greetingText = generateGreeting(recipient, name);
+                greetingOutput.textContent = greetingText;
+
+                // Вызываем конфетти
+                launchConfetti();
+            });
+
+            // Небольшой бонус: можно сгенерировать сразу при загрузке пример (опционально)
+            window.addEventListener('load', () => {
+                // Показываем пример при загрузке (с выбранными значениями)
+                const defaultRecipient = recipientSelect.value;
+                const defaultName = nameInput.value.trim() || "Дорогая";
+                greetingOutput.textContent = generateGreeting(defaultRecipient, defaultName);
+            });
+        })();
+    </script>
+</body>
+</html>
